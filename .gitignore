@@ -5,4 +5,5 @@ dist
 *.sqlite-wal
 .env.local
 .DS_Store
+LEARNING_SUMMARY.md
 
