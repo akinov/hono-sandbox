@@ -4,34 +4,26 @@ import db from '../../db/connection';
 import { Comment } from '../../db/schema';
 import { createCommentSchema } from '../../validators/post';
 
+// 【ルーティング学習8】ネストされたルーティング - 改善版
+// このルーターは /api/posts/:id/comments にマウントされる前提
+// つまり、ここでは '/' や '/:commentId' のようなパスを定義する
+
 const comments = new Hono();
 
-// 【ルーティング学習8】ネストされたルーティング
-// 特定の記事のコメント一覧取得
-comments.get('/posts/:postId{[0-9]+}/comments', (c) => {
-  const postId = c.req.param('postId');
-
-  // 記事の存在確認
-  const post = db.query('SELECT id FROM posts WHERE id = ?').get(postId);
-  if (!post) {
-    return c.json({ success: false, error: '記事が見つかりません' }, 404);
-  }
+// GET /api/posts/:id/comments - 特定記事のコメント一覧
+comments.get('/', (c) => {
+  // 親ルートのパラメータ (:id) を取得
+  const postId = c.req.param('id')!; // 必ず存在する（posts/:id{[0-9]+}/commentsでマウントされるため）
 
   const allComments = db.query('SELECT * FROM comments WHERE post_id = ? ORDER BY created_at DESC').all(postId) as Comment[];
 
   return c.json({ success: true, data: allComments, count: allComments.length });
 });
 
-// 特定の記事にコメントを追加
-comments.post('/posts/:postId{[0-9]+}/comments', zValidator('json', createCommentSchema), (c) => {
-  const postId = c.req.param('postId');
+// POST /api/posts/:id/comments - コメント追加
+comments.post('/', zValidator('json', createCommentSchema), (c) => {
+  const postId = c.req.param('id')!; // 必ず存在する
   const data = c.req.valid('json');
-
-  // 記事の存在確認
-  const post = db.query('SELECT id FROM posts WHERE id = ?').get(postId);
-  if (!post) {
-    return c.json({ success: false, error: '記事が見つかりません' }, 404);
-  }
 
   const result = db.query(`
     INSERT INTO comments (post_id, author, content)
@@ -43,16 +35,17 @@ comments.post('/posts/:postId{[0-9]+}/comments', zValidator('json', createCommen
   return c.json({ success: true, data: newComment }, 201);
 });
 
-// コメント削除
-comments.delete('/comments/:id{[0-9]+}', (c) => {
-  const id = c.req.param('id');
+// DELETE /api/posts/:id/comments/:commentId - コメント削除
+comments.delete('/:commentId{[0-9]+}', (c) => {
+  const postId = c.req.param('id')!; // 必ず存在する
+  const commentId = c.req.param('commentId')!;
 
-  const existing = db.query('SELECT * FROM comments WHERE id = ?').get(id);
+  const existing = db.query('SELECT * FROM comments WHERE id = ? AND post_id = ?').get(commentId, postId);
   if (!existing) {
     return c.json({ success: false, error: 'コメントが見つかりません' }, 404);
   }
 
-  db.query('DELETE FROM comments WHERE id = ?').run(id);
+  db.query('DELETE FROM comments WHERE id = ?').run(commentId);
 
   return c.json({ success: true, message: 'コメントを削除しました' });
 });

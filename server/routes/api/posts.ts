@@ -3,6 +3,7 @@ import { zValidator } from '@hono/zod-validator';
 import db from '../../db/connection';
 import { Post } from '../../db/schema';
 import { createPostSchema, updatePostSchema, querySchema } from '../../validators/post';
+import comments from './comments';
 
 const posts = new Hono();
 
@@ -164,6 +165,11 @@ posts.get('/tag/:tag', (c) => {
 
   return c.json({ success: true, data: allPosts, count: allPosts.length });
 });
+
+// 【ルーティング学習9】サブリソースのマウント
+// コメント機能を記事のサブルートとしてマウント
+// /api/posts/:id/comments 配下にコメントルーターを統合
+posts.route('/:id{[0-9]+}/comments', comments);
 
 export default posts;
 

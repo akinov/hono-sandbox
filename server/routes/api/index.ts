@@ -1,15 +1,12 @@
 import { Hono } from 'hono';
 import posts from './posts';
-import comments from './comments';
 
 // 【ルーティング学習9】ルートグループ化とマウント
 const api = new Hono();
 
 // /api/posts配下にpostsルートをマウント
+// postsルーターは内部でcommentsもマウントしている（/api/posts/:id/comments）
 api.route('/posts', posts);
-
-// /api配下にcommentsルートをマウント（/api/posts/:id/commentsのようなネストされたルートも含む）
-api.route('/', comments);
 
 // API情報エンドポイント
 api.get('/', (c) => {
@@ -19,7 +16,10 @@ api.get('/', (c) => {
     version: '1.0.0',
     endpoints: {
       posts: '/api/posts',
-      comments: '/api/posts/:postId/comments',
+      post_detail: '/api/posts/:id',
+      post_by_category: '/api/posts/category/:category',
+      post_by_tag: '/api/posts/tag/:tag',
+      comments: '/api/posts/:id/comments',
     },
   });
 });
