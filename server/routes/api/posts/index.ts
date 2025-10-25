@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
-import db from '../../db/connection';
-import { Post } from '../../db/schema';
-import { createPostSchema, updatePostSchema, querySchema } from '../../validators/post';
+import db from '../../../db/connection';
+import { Post } from '../../../db/schema';
+import { createPostSchema, updatePostSchema, querySchema } from '../../../validators/post';
 import comments from './comments';
 
 const posts = new Hono();

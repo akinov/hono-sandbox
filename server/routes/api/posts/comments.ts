@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
-import db from '../../db/connection';
-import { Comment } from '../../db/schema';
-import { createCommentSchema } from '../../validators/post';
+import db from '../../../db/connection';
+import { Comment } from '../../../db/schema';
+import { createCommentSchema } from '../../../validators/post';
 
 // 【ルーティング学習8】ネストされたルーティング - 改善版
 // このルーターは /api/posts/:id/comments にマウントされる前提
